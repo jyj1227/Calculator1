@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>다기능 계산기</title>
+    <link rel="stylesheet" href="index.css">
+    <script type="module" src="index.tsx"></script>
+<script type="importmap">
+{
+  "imports": {
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.22.0"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body>
+    <div id="app-container">
+        <header>
+            <h1>다기능 계산기</h1>
+            <div class="header-controls">
+                <button id="help-btn" class="icon-btn" aria-label="도움말">?</button>
+                <div class="theme-switch-wrapper">
+                    <label class="theme-switch" for="theme-toggle">
+                        <input type="checkbox" id="theme-toggle" />
+                        <div class="slider round"></div>
+                    </label>
+                    <span>다크 모드</span>
+                </div>
+            </div>
+        </header>
+        
+        <div class="tabs">
+            <button class="tab-link active" data-tab="general">일반</button>
+            <button class="tab-link" data-tab="scientific">공학용</button>
+            <button class="tab-link" data-tab="converter">단위 변환</button>
+        </div>
+
+        <main id="calculator-body">
+            <!-- 일반 계산기 -->
+            <div id="general" class="tab-content active">
+                <div class="display">
+                    <div id="general-expression" class="expression"></div>
+                    <input type="text" id="general-result" class="result" value="0" readonly>
+                </div>
+                <div class="keypad">
+                    <button class="op" data-key="AC">AC</button>
+                    <button class="op" data-key="C">C</button>
+                    <button class="op" data-key="%">%</button>
+                    <button class="op" data-key="/">÷</button>
+                    <button data-key="7">7</button>
+                    <button data-key="8">8</button>
+                    <button data-key="9">9</button>
+                    <button class="op" data-key="*">×</button>
+                    <button data-key="4">4</button>
+                    <button data-key="5">5</button>
+                    <button data-key="6">6</button>
+                    <button class="op" data-key="-">−</button>
+                    <button data-key="1">1</button>
+                    <button data-key="2">2</button>
+                    <button data-key="3">3</button>
+                    <button class="op" data-key="+">+</button>
+                    <button class="zero" data-key="0">0</button>
+                    <button data-key=".">.</button>
+                    <button class="equals" data-key="=">=</button>
+                </div>
+            </div>
+
+            <!-- 공학용 계산기 -->
+            <div id="scientific" class="tab-content">
+                <div class="display">
+                    <div id="sci-expression" class="expression"></div>
+                    <input type="text" id="sci-result" class="result" value="0" readonly>
+                </div>
+                <div class="sci-controls">
+                    <label class="toggle">
+                        <input type="checkbox" id="deg-rad-toggle">
+                        <span class="slider"></span>
+                        <span class="labels" data-on="RAD" data-off="DEG"></span>
+                    </label>
+                </div>
+                <div class="keypad sci-keypad">
+                     <button class="op sci" data-key="(">(</button>
+                     <button class="op sci" data-key=")">)</button>
+                     <button class="op sci tooltip" data-tooltip="제곱" data-key="^2">x²</button>
+                     <button class="op sci tooltip" data-tooltip="제곱근" data-key="sqrt(">√</button>
+                     <button class="op sci tooltip" data-tooltip="사인" data-key="sin(">sin</button>
+                     <button class="op sci tooltip" data-tooltip="코사인" data-key="cos(">cos</button>
+                     <button class="op sci tooltip" data-tooltip="탄젠트" data-key="tan(">tan</button>
+                     <button class="op sci tooltip" data-tooltip="로그(상용)" data-key="log(">log</button>
+                     <button class="op sci tooltip" data-tooltip="로그(자연)" data-key="ln(">ln</button>
+                     <button class="op sci" data-key="^">xʸ</button>
+                     <button class="op" data-key="AC">AC</button>
+                     <button class="op" data-key="C">C</button>
+                     <button class="op" data-key="%">%</button>
+                     <button class="op" data-key="/">÷</button>
+                     <button data-key="7">7</button>
+                     <button data-key="8">8</button>
+                     <button data-key="9">9</button>
+                     <button class="op" data-key="*">×</button>
+                     <button data-key="4">4</button>
+                     <button data-key="5">5</button>
+                     <button data-key="6">6</button>
+                     <button class="op" data-key="-">−</button>
+                     <button data-key="1">1</button>
+                     <button data-key="2">2</button>
+                     <button data-key="3">3</button>
+                     <button class="op" data-key="+">+</button>
+                     <button class="zero" data-key="0">0</button>
+                     <button data-key=".">.</button>
+                     <button class="equals" data-key="=">=</button>
+                </div>
+            </div>
+
+            <!-- 단위 변환기 -->
+            <div id="converter" class="tab-content">
+                <div class="converter-group">
+                    <label for="category-select">종류:</label>
+                    <select id="category-select" class="dropdown"></select>
+                </div>
+                <div class="converter-io">
+                    <div class="converter-box">
+                        <input type="number" id="from-input" class="input-field" value="1">
+                        <select id="from-unit" class="dropdown"></select>
+                    </div>
+                    <div class="equals-sign">=</div>
+                    <div class="converter-box">
+                        <div id="to-output" class="result-box" role="status" aria-live="polite"></div>
+                        <select id="to-unit" class="dropdown"></select>
+                    </div>
+                </div>
+                <div id="slider-container" class="slider-container hidden">
+                    <input type="range" id="temp-slider" class="slider-input">
+                    <div class="slider-labels">
+                        <span id="slider-min"></span>
+                        <span id="slider-max"></span>
+                    </div>
+                </div>
+                 <div class="converter-options">
+                    <label class="checkbox-container">변환 공식 보기
+                        <input type="checkbox" id="show-formula-checkbox">
+                        <span class="checkmark"></span>
+                    </label>
+                </div>
+                <div id="formula-display" class="formula-display hidden" aria-live="polite"></div>
+            </div>
+
+        </main>
+        
+        <!-- 추가 UI 컴포넌트 -->
+        <div id="notification" class="notification" role="alert"></div>
+        
+        <div id="modal" class="modal-container hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <div class="modal-content">
+                <header class="modal-header">
+                    <h2 id="modal-title">도움말</h2>
+                    <button id="modal-close-btn" class="close-btn" aria-label="닫기">&times;</button>
+                </header>
+                <div class="modal-body">
+                    <h3>일반 계산기</h3>
+                    <p>기본적인 사칙연산을 수행합니다.</p>
+                    <h3>공학용 계산기</h3>
+                    <p>삼각함수, 로그 등 복잡한 계산을 지원합니다. DEG/RAD 버튼으로 각도 단위를 변경할 수 있습니다.</p>
+                    <h3>단위 변환기</h3>
+                    <p>드롭다운 메뉴에서 원하는 단위를 선택하여 변환합니다. 온도 변환 시 슬라이더를 사용할 수 있습니다.</p>
+                </div>
+            </div>
+        </div>
+        <div id="popover" class="popover hidden" role="tooltip"></div>
+        <div id="loader" class="loader-overlay hidden"><div class="loader-spinner"></div></div>
+    </div>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+{
+  "name": "다기능 계산기",
+  "description": "A calculator with general, scientific, and unit conversion modes.",
+  "requestFramePermissions": []
+}
